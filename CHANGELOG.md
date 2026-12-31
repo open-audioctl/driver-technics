@@ -3,6 +3,11 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-31
+
+### Fixed
+- `Cargo.lock` SDK patch entries for `--locked` CI and `.deb` release builds.
+
 ## [1.1.1] - 2026-12-31
 
 ### Fixed

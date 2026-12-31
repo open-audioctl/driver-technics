@@ -1292,8 +1292,6 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "open-audioctl-airoha"
 version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d17be5204c7cd25b0796dd10e6b2955da2a7d2560c6deefa0ed13502fe9b7ac0"
 dependencies = [
  "open-audioctl-transport",
  "sha2",
@@ -1302,8 +1300,6 @@ dependencies = [
 [[package]]
 name = "open-audioctl-conformance"
 version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e2f79dbbc3fefaa60c7552da287207df57bb9c8ec48dd15d0d305acf00184c8"
 dependencies = [
  "base64 0.23.1",
  "jsonschema",
@@ -1315,8 +1311,6 @@ dependencies = [
 [[package]]
 name = "open-audioctl-contract"
 version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "273dca4cfc50a1805cc204ffc08bac410a5dae54621b4f66ee5c0805fd05f8d7"
 dependencies = [
  "serde",
  "serde_json",
@@ -1325,8 +1319,6 @@ dependencies = [
 [[package]]
 name = "open-audioctl-driver-runtime"
 version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16226ab4a7c0196407694b98bbf70833ab4a478fe9e05553c3a2fb807aa7b935"
 dependencies = [
  "base64 0.23.1",
  "open-audioctl-contract",
@@ -1338,7 +1330,7 @@ dependencies = [
 
 [[package]]
 name = "open-audioctl-driver-technics"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "base64 0.23.1",
  "open-audioctl-airoha",
@@ -1355,7 +1347,7 @@ dependencies = [
 
 [[package]]
 name = "open-audioctl-technics"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "open-audioctl-airoha",
  "open-audioctl-contract",
@@ -1370,14 +1362,10 @@ dependencies = [
 [[package]]
 name = "open-audioctl-transport"
 version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3352d6337d76998269c3aeb6f68e04f57baf416b400ef148e6f771ac00bda908"
 
 [[package]]
 name = "open-audioctl-transport-linux"
 version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "99117156f60335d7128e427ca7bd92a28ee7cdf3f51b73f5d81d8f97d28c81df"
 dependencies = [
  "bluer",
  "futures-util",
