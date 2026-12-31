@@ -2,7 +2,6 @@
 
 use std::fmt::Write as _;
 use std::io::Write as _;
-use std::net::TcpStream;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
@@ -59,7 +58,7 @@ where
     F: FnMut(u64, Option<u64>),
 {
     check_cancelled(cancel)?;
-    let tcp = connect_sdm_tcp(ep.host, ep.port, ep.proxy)?;
+    let tunnel = connect_sdm_tcp(ep.host, ep.port, ep.proxy.as_ref())?;
 
     let mut cfg = connector
         .configure()
@@ -67,10 +66,10 @@ where
     // Leaf cert CN=*.svrpf.jp lacks a SAN extension; verify chain + CN explicitly below.
     cfg.set_verify_hostname(false);
     let mut tls = cfg
-        .connect(ep.host, tcp)
-        .map_err(|e| FirmwareError::Network(format!("TLS handshake {}: {e}", ep.host)))?;
+        .connect(ep.host, tunnel)
+        .map_err(|_| FirmwareError::Network("SDM TLS handshake failed".to_owned()))?;
 
-    verify_sdm_peer_cn(&tls, ep.host)?;
+    verify_sdm_peer_cn(tls.ssl(), ep.host)?;
 
     let mut req_buf = String::with_capacity(320);
     let _ = write!(
@@ -94,11 +93,8 @@ where
     read_http_response(&mut tls, max_bytes, expected_size, cancel, on_progress)
 }
 
-fn verify_sdm_peer_cn(
-    tls: &openssl::ssl::SslStream<TcpStream>,
-    host: &str,
-) -> Result<(), FirmwareError> {
-    let cert = tls.ssl().peer_certificate().ok_or_else(|| {
+fn verify_sdm_peer_cn(tls: &openssl::ssl::SslRef, host: &str) -> Result<(), FirmwareError> {
+    let cert = tls.peer_certificate().ok_or_else(|| {
         FirmwareError::Verification("SDM peer presented no certificate".to_owned())
     })?;
     let cn = cert

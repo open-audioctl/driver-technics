@@ -3,6 +3,11 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2027-01-01
+
+### Added
+- Firmware checks and downloads now support HTTPS proxies, HTTP Basic proxy authentication and SOCKS5 authentication (RFC 1929).
+
 ## [1.1.2] - 2026-12-31
 
 ### Fixed

@@ -7,7 +7,6 @@ use std::sync::atomic::AtomicBool;
 
 pub use open_audioctl_transport::proxy::OPEN_AUDIOCTL_PROXY_ENV;
 use open_audioctl_transport::proxy::PROXY_ENV_KEYS;
-use open_audioctl_transport::redact_url_userinfo;
 use quick_xml::Decoder;
 use quick_xml::events::Event;
 use quick_xml::events::attributes::{AttrError, Attribute};
@@ -41,7 +40,7 @@ pub struct TechnicsSdmConfig {
     /// Path to pinned Panasonic CA certificate (`sdmcacert.pem`).
     #[serde(default)]
     pub ca_cert_path: PathBuf,
-    /// Optional HTTP or SOCKS5 proxy URL.
+    /// Optional HTTP, HTTPS, SOCKS5 or `SOCKS5h` proxy URL.
     #[serde(default)]
     pub proxy: Option<String>,
 }
@@ -52,7 +51,7 @@ impl fmt::Debug for TechnicsSdmConfig {
             .field("username", &self.username)
             .field("password", &"[redacted]")
             .field("ca_cert_path", &self.ca_cert_path)
-            .field("proxy", &self.proxy.as_deref().map(redact_url_userinfo))
+            .field("has_proxy", &self.proxy.is_some())
             .finish()
     }
 }
@@ -437,10 +436,12 @@ fn resolve_sdm_proxy_with(
             PROXY_ENV_KEYS.into_iter().find_map(|k| {
                 let value = read_env(k)?;
                 let trimmed = value.trim();
-                (trimmed.starts_with("http://")
-                    || trimmed.starts_with("socks5://")
-                    || trimmed.starts_with("socks5h://"))
-                .then(|| trimmed.to_owned())
+                // Let the connector reject malformed addresses for a selected scheme.
+                let (scheme, _) = trimmed.split_once("://")?;
+                ["http", "https", "socks5", "socks5h"]
+                    .iter()
+                    .any(|supported| scheme.eq_ignore_ascii_case(supported))
+                    .then(|| trimmed.to_owned())
             })
         })
 }
@@ -593,6 +594,16 @@ mod tests {
         let dbg = format!("{cfg:?}");
         assert!(!dbg.contains("very-secret-password"));
         assert!(!dbg.contains("secret-proxy-pass"));
+    }
+
+    #[test]
+    fn honors_https_proxy_from_the_daemon() {
+        let selected = resolve_sdm_proxy_with(None, |key| match key {
+            "OPEN_AUDIOCTL_PROXY" => Some(" HTTPS://[::1]:8443 ".to_owned()),
+            "HTTPS_PROXY" => Some("http://fallback:8080".to_owned()),
+            _ => None,
+        });
+        assert_eq!(selected.as_deref(), Some("HTTPS://[::1]:8443"));
     }
 
     #[test]

@@ -1,7 +1,7 @@
 # Maintainer: open-audioctl maintainers
 
 pkgname=open-audioctl-driver-technics
-pkgver=1.1.2
+pkgver=1.1.3
 pkgrel=1
 pkgdesc='Technics audio devices (RFCOMM/BLE, PEQ, SDM FOTA) driver for open-audioctl'
 arch=('x86_64')

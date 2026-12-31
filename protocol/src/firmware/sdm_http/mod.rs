@@ -1,5 +1,5 @@
 //! Panasonic SDM HTTPS client with pinned private CA, RFC 2617 MD5 HTTP Digest auth,
-//! HTTP `CONNECT` / `SOCKS5` proxy support, and automatic `Range` chunked resume.
+//! authenticated HTTP(S) `CONNECT` / `SOCKS5` tunnels, and automatic `Range` chunked resume.
 
 mod digest;
 mod proxy;
@@ -45,7 +45,7 @@ pub struct SdmGetRequest<'a> {
     pub user_agent: &'a str,
     /// Panasonic SDM `x-ID` header.
     pub x_id: &'a str,
-    /// Optional HTTP or SOCKS5 proxy URL.
+    /// Optional HTTP, HTTPS, SOCKS5 or SOCKS5H proxy URL, or legacy HTTP `host:port`.
     pub proxy: Option<&'a str>,
     /// Hard upper bound on response body bytes (`MAX_SDM_RESPONSE_BYTES` or `MAX_SDM_FIRMWARE_BYTES`).
     pub max_bytes: usize,
@@ -53,20 +53,23 @@ pub struct SdmGetRequest<'a> {
     pub expected_size: Option<u64>,
 }
 
+impl SdmGetRequest<'_> {
+    fn proxy_spec(&self) -> Result<Option<proxy::ProxySpec>, FirmwareError> {
+        self.proxy
+            .filter(|raw| !raw.trim().is_empty())
+            .map(proxy::parse_proxy_spec)
+            .transpose()
+    }
+}
+
 impl fmt::Debug for SdmGetRequest<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("SdmGetRequest")
-            .field("url", &redact_url_userinfo(self.url))
             .field("allowed_host", &self.allowed_host)
-            .field("ca_cert_path", &self.ca_cert_path)
-            .field("username", &self.username)
-            .field("password", &"[redacted]")
-            .field("user_agent", &self.user_agent)
-            .field("x_id", &self.x_id)
-            .field("proxy", &self.proxy.map(redact_url_userinfo))
+            .field("proxy", &self.proxy.map(|_| "[redacted]"))
             .field("max_bytes", &self.max_bytes)
             .field("expected_size", &self.expected_size)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -128,7 +131,7 @@ pub fn crc32_hex(data: &[u8]) -> String {
 
 /// Perform an HTTPS GET against Panasonic's SDM server (`appsdmvchk.svrpf.jp` / `appsdmfdl.svrpf.jp`)
 /// using ONLY the pinned Panasonic CA certificate, explicit `CN=*.svrpf.jp` verification,
-/// RFC 2617 MD5 HTTP Digest Authentication, optional HTTP `CONNECT`/`SOCKS5` proxy, and automatic
+/// RFC 2617 MD5 HTTP Digest Authentication, optional HTTP(S) `CONNECT`/`SOCKS5` proxy, and automatic
 /// `Range` chunked resume when direct TCP stalls mid-transfer.
 ///
 /// # Errors
@@ -173,7 +176,7 @@ where
         path: &path,
         user_agent: req.user_agent,
         x_id: req.x_id,
-        proxy: req.proxy,
+        proxy: req.proxy_spec()?,
     };
 
     let mut auth_header = match fetch_sdm_digest_auth(
@@ -460,7 +463,7 @@ struct SdmEndpoint<'a> {
     path: &'a str,
     user_agent: &'a str,
     x_id: &'a str,
-    proxy: Option<&'a str>,
+    proxy: Option<proxy::ProxySpec>,
 }
 
 #[cfg(test)]
@@ -483,6 +486,21 @@ mod tests {
             max_bytes: MAX_SDM_RESPONSE_BYTES,
             expected_size: None,
         };
+        for proxy in [
+            "https://proxy.test/?token=proxy-query",
+            "user:proxy-query@localhost:80",
+        ] {
+            assert!(
+                !format!(
+                    "{:?}",
+                    SdmGetRequest {
+                        proxy: Some(proxy),
+                        ..req
+                    }
+                )
+                .contains("proxy-query")
+            );
+        }
         let dbg = format!("{req:?}");
         assert!(!dbg.contains("super-secret-value"));
         assert!(!dbg.contains("proxy-secret"));

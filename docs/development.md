@@ -50,7 +50,10 @@ open-audioctl-driver-technics --help
 
 ## Proxy Configuration
 
-For Panasonic SDM requests, use an HTTP CONNECT, SOCKS5, or SOCKS5h proxy. Set it in the KDE Plasma widget or pass `--proxy URL` when running the driver directly.
+For Panasonic SDM requests, set the proxy under **Devices and network** in the Plasma widget or pass `--proxy URL` when running the driver directly. HTTP and HTTPS proxies use CONNECT with optional Basic authentication. SOCKS5 and SOCKS5h support RFC 1929 authentication. Both send the SDM host name to the proxy for resolution. The default ports are 80 for HTTP, 443 for HTTPS and 1080 for SOCKS.
+
+Place the two login fields before `@` in the URL, separated by a colon. Percent-encode reserved characters in each field. Use HTTPS for encrypted transport to the proxy. The driver checks the proxy certificate against the system trust store and verifies the SDM server separately with the Panasonic CA. Plain HTTP and SOCKS5 expose proxy credentials on the connection to the proxy.
+
 Without an explicit override, the driver checks the `proxy` setting in `technics-sdm.json`, then `OPEN_AUDIOCTL_PROXY`, `HTTPS_PROXY`, `https_proxy`, `ALL_PROXY`, and `all_proxy` in order.
 
 ## Build & Verification

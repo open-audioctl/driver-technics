@@ -28,8 +28,8 @@ Download the `.deb` package for Ubuntu 24.04+ / Debian 13+ from [GitHub Releases
 
 ```bash
 curl -fLO https://github.com/open-audioctl/daemon/releases/download/v1.1.2/open-audioctl_1.1.2-1_amd64.deb
-curl -fLO https://github.com/open-audioctl/driver-technics/releases/download/v1.1.2/open-audioctl-driver-technics_1.1.2-1_amd64.deb
-sudo apt install ./open-audioctl_1.1.2-1_amd64.deb ./open-audioctl-driver-technics_1.1.2-1_amd64.deb
+curl -fLO https://github.com/open-audioctl/driver-technics/releases/download/v1.1.3/open-audioctl-driver-technics_1.1.3-1_amd64.deb
+sudo apt install ./open-audioctl_1.1.2-1_amd64.deb ./open-audioctl-driver-technics_1.1.3-1_amd64.deb
 ```
 
 ## Supported Models
