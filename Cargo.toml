@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = [
+    "protocol",
+    "driver",
+]
+exclude = ["_sdk"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+license-file = "LICENSE"
+repository = "https://github.com/open-audioctl/driver-technics"
+
+[workspace.dependencies]
+open-audioctl-technics = { path = "protocol", version = "1.0.0" }
+open-audioctl-contract = "=1.0.0"
+open-audioctl-transport = "=1.0.0"
+open-audioctl-conformance = "=1.0.0"
+open-audioctl-driver-runtime = "=1.0.0"
+open-audioctl-transport-linux = "=1.0.0"
+open-audioctl-airoha = "=1.0.0"
+base64 = "0.23"
+openssl = "0.10"
+quick-xml = "0.37"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "time", "io-util", "io-std", "sync", "macros", "fs"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"

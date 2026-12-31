@@ -1,0 +1,14 @@
+schema_version = 1
+driver_id = "technics"
+contract_version = "1.0"
+exec = "/usr/lib/open-audioctl/drivers/open-audioctl-driver-technics"
+display_name = "Technics Audio Devices"
+requires_udev = false
+
+[[match]]
+transport = "bluetooth"
+uuids = ["32bf2fe6-297c-4ceb-839c-1bf26a1155ac"]
+
+[[match]]
+transport = "bluetooth"
+name_prefixes = ["EAH-AZ100", "Technics EAH-AZ100"]

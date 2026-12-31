@@ -1,0 +1,38 @@
+[package]
+name = "open-audioctl-driver-technics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+description = "Out-of-process Technics audio device driver for open-audioctl"
+readme = "../README.md"
+keywords = ["audio", "earbuds", "bluetooth", "linux"]
+categories = ["multimedia::audio", "os::linux-apis"]
+
+[lints]
+workspace = true
+
+[lib]
+name = "open_audioctl_driver_technics"
+path = "src/lib.rs"
+
+[[bin]]
+name = "open-audioctl-driver-technics"
+path = "src/main.rs"
+
+[dependencies]
+open-audioctl-airoha = { workspace = true }
+open-audioctl-contract = { workspace = true }
+open-audioctl-driver-runtime = { workspace = true }
+open-audioctl-technics = { workspace = true }
+open-audioctl-transport = { workspace = true }
+open-audioctl-transport-linux = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+base64 = { workspace = true }
+open-audioctl-conformance = { workspace = true }
+open-audioctl-transport = { workspace = true, features = ["test-util"] }

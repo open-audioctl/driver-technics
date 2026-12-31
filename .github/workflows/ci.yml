@@ -1,0 +1,17 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    uses: open-audioctl/.github/.github/workflows/driver-conformance.yml@main
+    with:
+      kind: rust
+      protocol_crate: open-audioctl-technics
+      driver_crate: open-audioctl-driver-technics
