@@ -3,6 +3,16 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-31
+
+### Fixed
+- Formatting (`rustfmt`) and release version metadata (`Cargo.toml`, `PKGBUILD`, `CHANGELOG.md`).
+
+## [1.1.0] - 2026-12-31
+
+### Added
+- 15-language embedded localization catalogs (`en`, `ru`, `zh-CN`, `zh-TW`, `ja`, `ko`, `ar`, `es`, `fr`, `de`, `pt`, `it`, `tr`, `pl`, `uk`).
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

@@ -58,7 +58,10 @@ mod tests {
         ] {
             let strings = catalog.for_locale(&Locale::parse(locale));
             assert_eq!(strings.locale_tag(), tag, "{locale}");
-            assert_eq!(tr(&strings, "section.firmware.title").expect("title"), title);
+            assert_eq!(
+                tr(&strings, "section.firmware.title").expect("title"),
+                title
+            );
         }
 
         let en = catalog.for_locale(&Locale::parse("zz_ZZ"));
