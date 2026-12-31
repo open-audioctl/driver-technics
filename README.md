@@ -27,8 +27,9 @@ This pulls in `open-audioctl` automatically, installs the driver binary and `/us
 Download the `.deb` package for Ubuntu 24.04+ / Debian 13+ from [GitHub Releases](https://github.com/open-audioctl/driver-technics/releases/latest) (requires `open-audioctl`):
 
 ```bash
-curl -fLO https://github.com/open-audioctl/driver-technics/releases/download/v1.0.0/open-audioctl-driver-technics_1.0.0-1_amd64.deb
-sudo apt install ./open-audioctl-driver-technics_1.0.0-1_amd64.deb
+curl -fLO https://github.com/open-audioctl/daemon/releases/download/v1.1.2/open-audioctl_1.1.2-1_amd64.deb
+curl -fLO https://github.com/open-audioctl/driver-technics/releases/download/v1.1.2/open-audioctl-driver-technics_1.1.2-1_amd64.deb
+sudo apt install ./open-audioctl_1.1.2-1_amd64.deb ./open-audioctl-driver-technics_1.1.2-1_amd64.deb
 ```
 
 ### Building from source
