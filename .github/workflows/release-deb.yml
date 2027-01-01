@@ -1,27 +1,31 @@
 name: Release .deb
 
+# Build with only the proposed tag. To publish tested bytes after tagging the
+# same commit, supply both the successful build run ID and the approved SHA-256.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach .deb to (e.g. v1.0.0)"
+        description: Release tag (vX.Y.Z)
         required: true
-        default: "v1.0.0"
+        type: string
+      candidate_run_id:
+        description: Successful build run ID (empty to build only)
+        type: string
+      sha256:
+        description: Approved .deb SHA-256 (empty to build only)
         type: string
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   deb:
-    uses: open-audioctl/.github/.github/workflows/release-deb.yml@main
+    uses: open-audioctl/.github/.github/workflows/release-deb.yml@c7c8b8bbea4d061fbabdf53241840f169b9b25af
     with:
-      kind: driver
-      pkg_name: open-audioctl-driver-technics
-      pkg_desc: "Technics audio devices (RFCOMM/BLE, PEQ, SDM FOTA) driver for open-audioctl"
-      driver_vendor: technics
-      extra_depends: "open-audioctl (>= 1.0.0), bluez"
       release_tag: ${{ inputs.tag }}
+      candidate_run_id: ${{ inputs.candidate_run_id }}
+      sha256: ${{ inputs.sha256 }}
+      contract_ref: 273dfd38202b7b9a21e8b3e1817e3d63fa536687
+      driver_common_ref: ff1179c987af26d767a7c20b5455bb9275bae55d

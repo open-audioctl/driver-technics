@@ -3,6 +3,11 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2027-01-01
+
+### Changed
+- Check EAH-AZ100 Bluetooth identity and audio profiles. Ignore aliases and conflicting model names.
+
 ## [1.1.3] - 2027-01-01
 
 ### Added

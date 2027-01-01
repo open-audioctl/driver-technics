@@ -10,8 +10,10 @@ permissions:
 
 jobs:
   conformance:
-    uses: open-audioctl/.github/.github/workflows/driver-conformance.yml@main
+    uses: open-audioctl/.github/.github/workflows/driver-conformance.yml@c7c8b8bbea4d061fbabdf53241840f169b9b25af
     with:
       kind: rust
+      contract_ref: 273dfd38202b7b9a21e8b3e1817e3d63fa536687
+      driver_common_ref: ff1179c987af26d767a7c20b5455bb9275bae55d
       protocol_crate: open-audioctl-technics
       driver_crate: open-audioctl-driver-technics
