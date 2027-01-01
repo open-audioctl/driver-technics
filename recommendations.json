@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "slug": "eah-az100",
+      "capabilities": [
+        "noiseControl",
+        "equalizer"
+      ],
+      "rules": [
+        {
+          "match": 0,
+          "role": "headset",
+          "names": [
+            "EAH-AZ100",
+            "Technics EAH-AZ100"
+          ],
+          "allowUnnamed": true
+        },
+        {
+          "match": 1,
+          "role": "headset",
+          "names": [
+            "EAH-AZ100",
+            "Technics EAH-AZ100"
+          ],
+          "requireAudio": true
+        }
+      ]
+    }
+  ]
+}

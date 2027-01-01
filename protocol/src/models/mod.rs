@@ -6,6 +6,12 @@ use open_audioctl_contract::{DeviceKind, DiscoveredDevice, DiscoveredTransport};
 /// (distinct from generic Airoha UUIDs).
 pub const TECHNICS_CUSTOM_UUID: &str = "32bf2fe6-297c-4ceb-839c-1bf26a1155ac";
 
+const BLUETOOTH_AUDIO_UUIDS: [&str; 3] = [
+    "0000110b-0000-1000-8000-00805f9b34fb", // A2DP Audio Sink
+    "0000111e-0000-1000-8000-00805f9b34fb", // Hands-Free
+    "00001108-0000-1000-8000-00805f9b34fb", // Headset
+];
+
 /// Standard Airoha SPP service UUID (`Airoha_APP`).
 pub const AIROHA_SPP_UUID: &str = "00000000-0000-0000-0099-aabbccddeeff";
 
@@ -62,7 +68,6 @@ pub const MODELS: &[ModelSpec] = &[EAH_AZ100];
 pub fn matches_device(candidate: &DiscoveredDevice) -> bool {
     let DiscoveredTransport::Bluetooth {
         name,
-        alias,
         uuids,
         connected,
         blocked,
@@ -74,16 +79,20 @@ pub fn matches_device(candidate: &DiscoveredDevice) -> bool {
     if !*connected || *blocked {
         return false;
     }
-    let alias_low = alias.as_deref().unwrap_or_default().to_ascii_lowercase();
-    let name_low = name.to_ascii_lowercase();
-    let name_matches = alias_low.contains("eah-az100")
-        || name_low.contains("eah-az100")
-        || (alias_low.contains("technics") && alias_low.contains("az100"))
-        || (name_low.contains("technics") && name_low.contains("az100"));
-    let uuid_matches = uuids
-        .iter()
-        .any(|u| u.eq_ignore_ascii_case(TECHNICS_CUSTOM_UUID));
-    name_matches || uuid_matches
+    let name = name.trim();
+    let name_matches =
+        name.eq_ignore_ascii_case("EAH-AZ100") || name.eq_ignore_ascii_case(EAH_AZ100.display_name);
+    if !(name_matches || name.is_empty()) {
+        return false;
+    }
+
+    uuids.iter().any(|uuid| {
+        uuid.eq_ignore_ascii_case(TECHNICS_CUSTOM_UUID)
+            || (name_matches
+                && BLUETOOTH_AUDIO_UUIDS
+                    .iter()
+                    .any(|profile| uuid.eq_ignore_ascii_case(profile)))
+    })
 }
 
 /// Resolve the matching [`ModelSpec`] for a discovered device candidate without performing any I/O.
@@ -125,18 +134,18 @@ mod tests {
         assert!(matches_device(&bt_candidate(
             "EAH-AZ100",
             None,
-            &[],
+            &["0000110b-0000-1000-8000-00805f9b34fb"],
             true,
             false
         )));
-        assert!(matches_device(&bt_candidate(
+        assert!(!matches_device(&bt_candidate(
             "Custom Renamed Earbuds",
             None,
             &[TECHNICS_CUSTOM_UUID],
             true,
             false
         )));
-        assert!(matches_device(&bt_candidate(
+        assert!(!matches_device(&bt_candidate(
             "Headset",
             Some("Technics AZ100"),
             &[],

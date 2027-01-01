@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use open_audioctl_conformance::verify_driver_conformance;
+use open_audioctl_conformance::{validate_manifest_toml, verify_driver_conformance};
 use open_audioctl_contract::{
     ActionInput, AudioDeviceDriver, Confirmation, ContractErrorCode, ControlPayload, ControlValue,
     CurveEdit, CurveValueItem, DiscoveredDevice, DiscoveredTransport, EventSink, Locale,
@@ -99,6 +99,77 @@ async fn technics_driver_passes_strict_v1_conformance_with_real_manifest() {
     verify_driver_conformance(&driver, MANIFEST_TOML, &candidates)
         .await
         .expect("technics driver must pass strict Draft 2020-12 v1 conformance");
+}
+
+#[test]
+fn probe_requires_consistent_bluetooth_identity_and_transport() {
+    const A2DP: &str = "0000110B-0000-1000-8000-00805F9B34FB";
+    const HANDSFREE: &str = "0000111e-0000-1000-8000-00805f9b34fb";
+    const HEADSET: &str = "00001108-0000-1000-8000-00805f9b34fb";
+    const GENERIC_GATT: &str = "00001800-0000-1000-8000-00805f9b34fb";
+    let manifest = validate_manifest_toml(MANIFEST_TOML).expect("valid manifest");
+    let driver = TechnicsDriver::fixture(".").expect("fixture driver");
+    let cases: &[(&str, &[&str], bool, bool, bool)] = &[
+        ("EAH-AZ100", &[A2DP], true, false, true),
+        ("Technics EAH-AZ100", &[HANDSFREE], true, false, true),
+        ("eah-az100  ", &[HEADSET], true, false, true),
+        ("", &[TECHNICS_CUSTOM_UUID], true, false, true),
+        (
+            "Technics EAH-AZ100",
+            &[TECHNICS_CUSTOM_UUID],
+            true,
+            false,
+            true,
+        ),
+        ("Other", &[A2DP], true, false, false),
+        ("", &[A2DP], true, false, false),
+        ("EAH-AZ100 Pro", &[A2DP], true, false, false),
+        (
+            "EAH-AZ1000",
+            &[A2DP, TECHNICS_CUSTOM_UUID],
+            true,
+            false,
+            false,
+        ),
+        ("EAH-AZ100", &[GENERIC_GATT], true, false, false),
+        ("EAH-AZ100", &[TECHNICS_CUSTOM_UUID], false, false, false),
+        ("EAH-AZ100", &[TECHNICS_CUSTOM_UUID], true, true, false),
+    ];
+    for &(original_name, advertised_uuids, is_connected, is_blocked, expected) in cases {
+        let mut candidate = bt_candidate("AA:BB:CC:DD:EE:FF", original_name, false);
+        let DiscoveredTransport::Bluetooth {
+            alias,
+            uuids,
+            connected,
+            blocked,
+            ..
+        } = &mut candidate.transport
+        else {
+            unreachable!("Bluetooth fixture");
+        };
+        *alias = (!expected).then(|| "Technics EAH-AZ100".to_owned());
+        *uuids = advertised_uuids
+            .iter()
+            .map(|uuid| (*uuid).to_owned())
+            .collect();
+        *connected = is_connected;
+        *blocked = is_blocked;
+
+        let matched = driver.probe(&candidate);
+        assert_eq!(matched.is_some(), expected, "candidate {candidate:?}");
+        if let Some(descriptor) = matched {
+            assert_eq!(descriptor.model, "eah-az100");
+            assert!(
+                manifest.matches(&candidate),
+                "prefilter rejected {candidate:?}"
+            );
+        } else if advertised_uuids == [GENERIC_GATT] {
+            assert!(
+                !manifest.matches(&candidate),
+                "prefilter accepted {candidate:?}"
+            );
+        }
+    }
 }
 
 async fn open_spy_session() -> (
