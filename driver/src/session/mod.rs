@@ -535,6 +535,10 @@ fn map_technics_error(err: &TechnicsError, view: &ResolvedCatalog<'_>) -> Contra
             ContractErrorCode::ProtocolError,
             i18n::tr(view, "error.protocol").unwrap_or("unexpected technics protocol response"),
         ),
+        TechnicsError::Disconnected => ContractError::new(
+            ContractErrorCode::UnknownDevice,
+            i18n::tr(view, "error.unknown_device").unwrap_or("technics device disconnected"),
+        ),
         TechnicsError::Transport(_) => ContractError::new(
             ContractErrorCode::TransportError,
             i18n::tr(view, "error.transport").unwrap_or("technics bluetooth transport error"),

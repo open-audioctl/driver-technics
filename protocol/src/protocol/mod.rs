@@ -34,6 +34,8 @@ const BLE_WRITE_CHUNK_MAX: usize = 240;
 pub enum TechnicsError {
     /// Invalid arguments or unsupported enum value.
     InvalidArgs(String),
+    /// The peer closed the Bluetooth stream.
+    Disconnected,
     /// Underlying RFCOMM or BLE GATT transport error.
     Transport(String),
     /// Response or I/O deadline elapsed.
@@ -46,6 +48,7 @@ impl fmt::Display for TechnicsError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidArgs(msg) | Self::Transport(msg) | Self::Protocol(msg) => f.write_str(msg),
+            Self::Disconnected => f.write_str("technics bluetooth disconnected"),
             Self::Timeout(msg) => f.write_str(msg),
         }
     }
@@ -56,6 +59,7 @@ impl std::error::Error for TechnicsError {}
 impl From<TransportError> for TechnicsError {
     fn from(err: TransportError) -> Self {
         match err {
+            TransportError::Disconnected(_) => Self::Disconnected,
             TransportError::Timeout(_) => Self::Timeout("technics transport timed out"),
             TransportError::Protocol(msg) => Self::Protocol(msg),
             other => Self::Transport(other.to_string()),
@@ -163,7 +167,7 @@ pub type BleGattOpener<'a> =
 ///
 /// # Errors
 ///
-/// Returns [`TechnicsError::Transport`] or [`TechnicsError::Timeout`] if every available transport fails.
+/// Returns the last [`TechnicsError`] if every available transport fails.
 pub async fn connect_technics_stream(
     address: &str,
     rfcomm: &dyn RfcommConnector,
@@ -287,21 +291,14 @@ impl<S: ByteStream> RaceSession<S> {
 
     async fn send_cmd(&mut self, race_id: u16, payload: &[u8]) -> Result<(), TechnicsError> {
         let frame = encode_race(RACE_TYPE_CMD_EXPECT_RESP, race_id, payload);
-        if let Err(err) = self.stream.write_all(&frame).await {
-            self.closed = true;
-            return Err(match err {
-                TransportError::Timeout(_) => {
-                    TechnicsError::Timeout("technics rfcomm write timed out")
-                }
-                other => TechnicsError::Transport(format!("rfcomm write failed: {other}")),
-            });
-        }
-        if let Err(err) = self.stream.flush().await {
-            self.closed = true;
-            return Err(TechnicsError::Transport(format!(
-                "rfcomm flush failed: {err}"
-            )));
-        }
+        self.stream
+            .write_all(&frame)
+            .await
+            .inspect_err(|_| self.closed = true)?;
+        self.stream
+            .flush()
+            .await
+            .inspect_err(|_| self.closed = true)?;
         Ok(())
     }
 
@@ -323,9 +320,7 @@ impl<S: ByteStream> RaceSession<S> {
         match self.stream.read_timeout(&mut tmp, remaining).await {
             Ok(0) => {
                 self.closed = true;
-                Err(TechnicsError::Transport(
-                    "technics rfcomm connection closed".to_owned(),
-                ))
+                Err(TechnicsError::Disconnected)
             }
             Ok(n) => {
                 self.rx_buf.extend_from_slice(&tmp[..n]);
@@ -337,9 +332,7 @@ impl<S: ByteStream> RaceSession<S> {
             }
             Err(err) => {
                 self.closed = true;
-                Err(TechnicsError::Transport(format!(
-                    "rfcomm read failed: {err}"
-                )))
+                Err(err.into())
             }
         }
     }

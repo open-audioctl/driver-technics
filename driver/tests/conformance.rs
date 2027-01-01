@@ -18,6 +18,7 @@ use open_audioctl_technics::{
     FixtureDeviceState, FixtureRaceStream, TECHNICS_CUSTOM_UUID, TechnicsDeviceIdentity,
     assess_update,
 };
+use open_audioctl_transport::mock::MockByteStream;
 use open_audioctl_transport::{BoxFuture, ByteStream, TransportError};
 
 const MANIFEST_TOML: &str = include_str!("../../manifest.toml");
@@ -169,6 +170,48 @@ fn probe_requires_consistent_bluetooth_identity_and_transport() {
                 "prefilter accepted {candidate:?}"
             );
         }
+    }
+}
+
+#[tokio::test]
+async fn overview_distinguishes_bluetooth_disconnect_from_transport_failure() {
+    for (failure, expected) in [
+        (None, ContractErrorCode::UnknownDevice), // EOF
+        (
+            Some(TransportError::Disconnected("peer closed".into())),
+            ContractErrorCode::UnknownDevice,
+        ),
+        (
+            Some(TransportError::Io("adapter failure".into())),
+            ContractErrorCode::TransportError,
+        ),
+        (
+            Some(TransportError::Timeout("no response".into())),
+            ContractErrorCode::Timeout,
+        ),
+    ] {
+        let driver = TechnicsDriver::with_stream_factory(Arc::new(move |_, _| {
+            let mut stream = MockByteStream::default();
+            if let Some(err) = &failure {
+                stream.push_error(err.clone());
+            }
+            Ok(Box::new(stream))
+        }))
+        .expect("driver");
+        let candidates = vec![bt_candidate("AA:BB:CC:DD:EE:FF", "EAH-AZ100", true)];
+        let matched = MatchedDevice {
+            binding: driver.probe_devices(&candidates).pop().expect("binding"),
+            candidates,
+        };
+        let mut session = driver
+            .open_session(&matched, EventSink::noop())
+            .await
+            .expect("open session");
+        let err = session
+            .read_overview(&Locale::english())
+            .await
+            .expect_err("Bluetooth read failed");
+        assert_eq!(err.code, expected, "{err}");
     }
 }
 
