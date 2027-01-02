@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   deb:
-    uses: open-audioctl/.github/.github/workflows/release-deb.yml@c7c8b8bbea4d061fbabdf53241840f169b9b25af
+    uses: open-audioctl/.github/.github/workflows/release-deb.yml@a625da6c155fcc32865282d22882a5222f4f0e49
     with:
       release_tag: ${{ inputs.tag }}
       candidate_run_id: ${{ inputs.candidate_run_id }}
